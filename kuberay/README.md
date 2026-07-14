@@ -1,40 +1,13 @@
 # Running the KubeRay Example
 
-Single-node GRPO training on GSM8K with Qwen3-4B using the llm-d RL verl integration.
-As shipped, `ray-cluster.yaml.tmpl` has the **4-GPU** worker option active; an 8-GPU option is
-also provided (commented out in the manifest). The run commands below are grouped the same
-way: the first set targets 8 GPUs, and a [4-GPU Option](#4-gpu-option) section follows. Pick
-the set that matches the worker `resources` block you enabled in the manifest.
+A complete end-to-end example of running verl RL training with the llm-d integration on Kubernetes — single-node GRPO on GSM8K with Qwen3-4B. Includes a KubeRay cluster manifest with all necessary image references (verl, EPP, Envoy, sidecar), config files, and automated scripts for deployment, training, and benchmarking.
+
+The manifest has a **4-GPU** worker option active by default; an 8-GPU option is also provided (commented out). Pick the set of run commands below that matches the worker `resources` block you enabled.
 
 ## Prerequisites
 
 - Kubernetes cluster with GPU nodes
 - KubeRay CRD and operator installed (see [setting-kuberay.md](setting-kuberay.md) for instructions)
-
-## Directory structure
-
-```
-kuberay/
-  deploy.sh               # Render ray-cluster.yaml.tmpl with deploy.env, create ConfigMap, apply/delete
-  deploy.env              # Single source of truth for the namespace and every runtime image
-  ray-cluster.yaml.tmpl   # RayCluster definition (template; values come from deploy.env)
-  configmap.yaml          # Reference stub; the ConfigMap is built by deploy.sh
-  setting-kuberay.md      # KubeRay operator / CRD install instructions
-  searchr1_tool_config.yaml
-  retriever/
-    retrieval_server.py
-    retriever.yaml.tmpl
-    Dockerfile.searchr1-retriever
-  scripts/
-    run_on_head.sh        # Laptop-side launcher: resolves head pod and runs run_test.sh there
-    run_test.sh           # Runs on pod: wraps verl's run script with the right Hydra overrides
-    utils/
-      push-epp.sh         # Push a new EPP binary into a running pod (no pod recreation)
-    benchmarks/
-      README.md
-      vllm_scrape.py
-      rl_orchestrate.sh
-```
 
 ## Step 1 - Set the namespace and images
 
